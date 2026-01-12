@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Create Playlist - Spotify Manager{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Create Playlist</h1>
+
+<form method="POST" class="card">
+    <div class="form-group">
+        <label class="form-label" for="name">Playlist Name *</label>
+        <input type="text" id="name" name="name" class="form-input" required placeholder="My Awesome Playlist">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <input type="text" id="description" name="description" class="form-input" placeholder="Optional description">
+    </div>
+
+    <div class="form-group">
+        <label class="form-checkbox">
+            <input type="checkbox" name="public">
+            <span>Make playlist public</span>
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Playlist</button>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ playlist.name }} - Spotify Manager{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <h1>{{ playlist.name }}</h1>
+    {% if playlist.description %}
+    <p>{{ playlist.description }}</p>
+    {% endif %}
+    <p style="margin-top: 8px;">{{ playlist.track_count }} tracks &#183; by {{ playlist.owner }}</p>
+</div>
+
+<div class="actions">
+    <a href="{{ playlist.url }}" target="_blank" class="btn btn-primary btn-small">Open in Spotify</a>
+    <form action="{{ url_for('duplicate_playlist', playlist_id=playlist.id) }}" method="POST" style="display: inline;">
+        <button type="submit" class="btn btn-secondary btn-small">Duplicate</button>
+    </form>
+</div>
+
+<h2 class="section-title">Tracks</h2>
+{% if tracks %}
+{% for track in tracks %}
+<div class="list-item">
+    <span class="track-num">{{ loop.index }}</span>
+    <div class="list-item-content">
+        <div class="list-item-title">{{ track.name }}</div>
+        <div class="list-item-subtitle">{{ track.artists|join(', ') }} &#183; {{ track.album }}</div>
+    </div>
+    <span class="duration">{{ track.duration_str }}</span>
+    <form action="{{ url_for('remove_from_playlist', playlist_id=playlist.id) }}" method="POST" style="margin-left: 8px;">
+        <input type="hidden" name="track_uri" value="{{ track.uri }}">
+        <button type="submit" class="btn btn-danger btn-small" style="padding: 4px 8px;" title="Remove">&times;</button>
+    </form>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty">
+    <p>This playlist is empty.</p>
+    <a href="{{ url_for('search') }}" class="btn btn-primary" style="margin-top: 16px;">Search for Tracks</a>
+</div>
+{% endif %}
+{% endblock %}

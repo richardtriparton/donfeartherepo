@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Spotify Manager{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Spotify Manager</h1>
+    <p>Research playlists, discover music, and manage your library from anywhere.</p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary">Connect with Spotify</a>
+</div>
+
+<div class="card">
+    <h3 class="card-title">What you can do:</h3>
+    <ul style="margin-left: 20px; margin-top: 12px; line-height: 1.8;">
+        <li>Browse your playlists and tracks</li>
+        <li>Search for music and playlists</li>
+        <li>Create and manage playlists</li>
+        <li>Get personalized recommendations</li>
+        <li>View your top tracks</li>
+        <li>Discover featured playlists</li>
+    </ul>
+</div>
+{% endblock %}

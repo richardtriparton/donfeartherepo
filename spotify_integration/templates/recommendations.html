@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - Spotify Manager{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Get Recommendations</h1>
+
+<form method="POST" class="card">
+    <p class="card-subtitle" style="margin-bottom: 12px;">Select up to 5 genres:</p>
+    <div style="max-height: 200px; overflow-y: auto; margin-bottom: 16px;">
+        {% for genre in genres %}
+        <label class="tag {% if genre in selected_genres %}selected{% endif %}" style="display: inline-block;">
+            <input type="checkbox" name="genres" value="{{ genre }}" style="display: none;" {% if genre in selected_genres %}checked{% endif %}>
+            {{ genre|replace('-', ' ')|title }}
+        </label>
+        {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">Get Recommendations</button>
+</form>
+
+{% if tracks %}
+<h2 class="section-title">Recommended Tracks</h2>
+
+{% if playlists %}
+<form action="" method="POST" id="add-to-playlist-form" style="margin-bottom: 16px;">
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <select name="playlist_id" class="form-select" style="flex: 1;">
+            <option value="">Add selected to playlist...</option>
+            {% for pl in playlists %}
+            <option value="{{ pl.id }}">{{ pl.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+{% endif %}
+
+{% for track in tracks %}
+<div class="list-item">
+    <div class="list-item-content">
+        <div class="list-item-title">{{ track.name }}</div>
+        <div class="list-item-subtitle">{{ track.artists|join(', ') }} &#183; {{ track.album }}</div>
+    </div>
+    <span class="duration">{{ track.duration_str }}</span>
+</div>
+{% endfor %}
+{% endif %}
+
+<script>
+// Toggle tag selection
+document.querySelectorAll('.tag').forEach(tag => {
+    tag.addEventListener('click', function(e) {
+        if (e.target.tagName !== 'INPUT') {
+            const checkbox = this.querySelector('input');
+            checkbox.checked = !checkbox.checked;
+            this.classList.toggle('selected', checkbox.checked);
+        }
+    });
+});
+</script>
+{% endblock %}

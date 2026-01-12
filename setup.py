@@ -18,9 +18,14 @@ setup(
     packages=find_packages(),
     python_requires=">=3.10",
     install_requires=requirements,
+    include_package_data=True,
+    package_data={
+        "spotify_integration": ["templates/*.html"],
+    },
     entry_points={
         "console_scripts": [
             "spotify=spotify_integration.cli:main",
+            "spotify-web=spotify_integration:run_web",
         ],
     },
     classifiers=[

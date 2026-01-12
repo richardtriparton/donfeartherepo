@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Browse - Spotify Manager{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Featured Playlists</h1>
+{% for playlist in featured %}
+<a href="{{ url_for('playlist_detail', playlist_id=playlist.id) }}" class="list-item">
+    <div class="list-item-content">
+        <div class="list-item-title">{{ playlist.name }}</div>
+        <div class="list-item-subtitle">{{ playlist.track_count }} tracks</div>
+    </div>
+    <span class="list-item-action">&#8250;</span>
+</a>
+{% endfor %}
+
+<h2 class="section-title">Categories</h2>
+<div class="grid">
+    {% for category in categories %}
+    <a href="{{ url_for('category_playlists', category_id=category.id) }}" class="grid-item">
+        <div class="grid-item-title">{{ category.name }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<h2 class="section-title">More</h2>
+<div class="actions">
+    <a href="{{ url_for('recommendations') }}" class="btn btn-secondary btn-small">Get Recommendations</a>
+    <a href="{{ url_for('top_tracks') }}" class="btn btn-secondary btn-small">Your Top Tracks</a>
+</div>
+{% endblock %}

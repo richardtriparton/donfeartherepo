@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Your Top Tracks - Spotify Manager{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Your Top Tracks</h1>
+
+<div class="tabs">
+    <a href="{{ url_for('top_tracks', range='short_term') }}" class="tab {% if time_range == 'short_term' %}active{% endif %}">Last 4 Weeks</a>
+    <a href="{{ url_for('top_tracks', range='medium_term') }}" class="tab {% if time_range == 'medium_term' %}active{% endif %}">Last 6 Months</a>
+    <a href="{{ url_for('top_tracks', range='long_term') }}" class="tab {% if time_range == 'long_term' %}active{% endif %}">All Time</a>
+</div>
+
+{% if tracks %}
+{% for track in tracks %}
+<div class="list-item">
+    <span class="track-num">{{ loop.index }}</span>
+    <div class="list-item-content">
+        <div class="list-item-title">{{ track.name }}</div>
+        <div class="list-item-subtitle">{{ track.artists|join(', ') }}</div>
+    </div>
+    <span class="duration">{{ track.duration_str }}</span>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty">
+    <p>Not enough listening history for this time period.</p>
+</div>
+{% endif %}
+{% endblock %}

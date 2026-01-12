@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}My Playlists - Spotify Manager{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h1 class="section-title" style="margin: 0;">My Playlists</h1>
+    <a href="{{ url_for('create_playlist') }}" class="btn btn-primary btn-small">+ New</a>
+</div>
+
+{% if playlists %}
+{% for playlist in playlists %}
+<a href="{{ url_for('playlist_detail', playlist_id=playlist.id) }}" class="list-item">
+    <div class="list-item-content">
+        <div class="list-item-title">{{ playlist.name }}</div>
+        <div class="list-item-subtitle">{{ playlist.track_count }} tracks {% if playlist.public %}&#183; Public{% endif %}</div>
+    </div>
+    <span class="list-item-action">&#8250;</span>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty">
+    <p>You don't have any playlists yet.</p>
+    <a href="{{ url_for('create_playlist') }}" class="btn btn-primary" style="margin-top: 16px;">Create Your First Playlist</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -38,14 +38,26 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -e .
 ```
 
-### 4. Authenticate
+### 4. Run the Web Interface
 
 ```bash
-# This will open your browser to authorize the app
-spotify auth
+# Start the web server
+spotify-web
 ```
 
+Then open http://127.0.0.1:8888 in your browser (works on iPhone too!).
+
+The web interface provides:
+- Dashboard with your playlists and top tracks
+- Search for tracks and playlists
+- Browse featured playlists and categories
+- Create and manage playlists
+- Get personalized recommendations
+- View your listening history
+
 ## CLI Usage
+
+Alternatively, you can use the command-line interface:
 
 ### Research Commands
 

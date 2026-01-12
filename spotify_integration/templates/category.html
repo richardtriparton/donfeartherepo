@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_id|title }} - Spotify Manager{% endblock %}
+
+{% block content %}
+<h1 class="section-title">{{ category_id|replace('_', ' ')|title }}</h1>
+
+{% if playlists %}
+{% for playlist in playlists %}
+<a href="{{ url_for('playlist_detail', playlist_id=playlist.id) }}" class="list-item">
+    <div class="list-item-content">
+        <div class="list-item-title">{{ playlist.name }}</div>
+        <div class="list-item-subtitle">{{ playlist.track_count }} tracks</div>
+    </div>
+    <span class="list-item-action">&#8250;</span>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty">
+    <p>No playlists found in this category.</p>
+</div>
+{% endif %}
+
+<a href="{{ url_for('browse') }}" class="btn btn-secondary" style="margin-top: 16px;">Back to Browse</a>
+{% endblock %}
