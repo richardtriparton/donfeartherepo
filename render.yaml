@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: spotify-manager
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn spotify_integration.web:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true

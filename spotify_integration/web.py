@@ -15,10 +15,14 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", os.urandom(24).hex())
 
+# Production settings
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("FLASK_ENV") == "production"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 # Spotify OAuth settings
 SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
 SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
-SPOTIFY_REDIRECT_URI = os.getenv("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:8888/callback")
 
 SCOPES = [
     "user-read-private",
@@ -32,12 +36,24 @@ SCOPES = [
 ]
 
 
+def get_redirect_uri():
+    """Get redirect URI based on environment or request."""
+    # Use explicit env var if set
+    explicit_uri = os.getenv("SPOTIFY_REDIRECT_URI")
+    if explicit_uri:
+        return explicit_uri
+    # Build from request (for cloud hosting)
+    scheme = request.headers.get("X-Forwarded-Proto", request.scheme)
+    host = request.headers.get("X-Forwarded-Host", request.host)
+    return f"{scheme}://{host}/callback"
+
+
 def get_auth_manager():
     """Create SpotifyOAuth manager."""
     return SpotifyOAuth(
         client_id=SPOTIFY_CLIENT_ID,
         client_secret=SPOTIFY_CLIENT_SECRET,
-        redirect_uri=SPOTIFY_REDIRECT_URI,
+        redirect_uri=get_redirect_uri(),
         scope=" ".join(SCOPES),
         cache_handler=spotipy.cache_handler.FlaskSessionCacheHandler(session),
     )
