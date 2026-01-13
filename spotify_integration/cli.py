@@ -7,6 +7,8 @@ from rich.panel import Panel
 
 from .service import SpotifyService
 from .auth import SpotifyAuth
+from .google_service import GoogleMapsService
+from .google_auth import GoogleAuth
 
 
 console = Console()
@@ -18,6 +20,15 @@ def get_service() -> SpotifyService:
         return SpotifyService()
     except ValueError as e:
         console.print(f"[red]Authentication Error:[/red] {e}")
+        raise SystemExit(1)
+
+
+def get_google_service() -> GoogleMapsService:
+    """Get an authenticated GoogleMapsService instance."""
+    try:
+        return GoogleMapsService()
+    except ValueError as e:
+        console.print(f"[red]Google Maps Error:[/red] {e}")
         raise SystemExit(1)
 
 
@@ -390,6 +401,234 @@ def merge_playlists(name: str, playlist_ids: tuple, no_dedupe: bool, public: boo
             f"Total tracks: {new_playlist.track_count}\n"
             f"URL: {new_playlist.url}",
             title="Merged Playlist",
+        )
+    )
+
+
+# -----------------------------------------------------------------------------
+# Google Maps Commands
+# -----------------------------------------------------------------------------
+
+
+@cli.command("google-auth")
+def google_auth():
+    """Authenticate with Google Maps (opens browser)."""
+    try:
+        console.print("[yellow]Initiating Google authentication...[/yellow]")
+        auth_handler = GoogleAuth()
+        creds = auth_handler.get_credentials()
+        console.print(
+            Panel(
+                "[green]Successfully authenticated with Google![/green]\n\n"
+                "You can now use Google Maps commands.",
+                title="Authentication Success",
+            )
+        )
+    except Exception as e:
+        console.print(f"[red]Authentication failed:[/red] {e}")
+        raise SystemExit(1)
+
+
+@cli.command("search-place")
+@click.argument("query")
+@click.option("--location", "-l", help="Location bias (e.g., 'Seattle, WA')")
+def search_place(query: str, location: str | None):
+    """Search for places."""
+    service = get_google_service()
+    places = service.search_place(query, location=location)
+
+    if not places:
+        console.print(f"[yellow]No places found for '{query}'[/yellow]")
+        return
+
+    table = Table(title=f"Place Search: '{query}'")
+    table.add_column("Name", style="cyan")
+    table.add_column("Address")
+    table.add_column("Rating", justify="right")
+    table.add_column("Place ID", style="dim")
+
+    for place in places[:10]:  # Show top 10
+        rating = f"{place.rating:.1f}" if place.rating else "N/A"
+        table.add_row(place.name, place.formatted_address, rating, place.place_id)
+
+    console.print(table)
+
+
+@cli.command("create-places-list")
+@click.argument("list_name")
+@click.option("--description", "-d", default="", help="List description")
+@click.option("--location", "-l", help="Location bias (e.g., 'Seattle, WA')")
+@click.option("--file", "-f", type=click.File("r"), help="Read places from file")
+def create_places_list(list_name: str, description: str, location: str | None, file):
+    """Create a Google Maps saved places list from text input.
+
+    Provide places as text (one per line), either via file or stdin.
+    Supports formats:
+    - Simple: "Restaurant Name"
+    - With notes: "Restaurant Name - great pizza"
+    - With notes in parentheses: "Restaurant Name (try the pasta)"
+    """
+    service = get_google_service()
+
+    # Get text input
+    if file:
+        text = file.read()
+    else:
+        console.print("[yellow]Enter places (one per line). Press Ctrl+D when done:[/yellow]")
+        lines = []
+        try:
+            while True:
+                line = input()
+                lines.append(line)
+        except EOFError:
+            pass
+        text = "\n".join(lines)
+
+    if not text.strip():
+        console.print("[red]No places provided[/red]")
+        raise SystemExit(1)
+
+    console.print(f"[yellow]Creating list '{list_name}' and searching for places...[/yellow]")
+    saved_list, errors = service.create_list_from_text(list_name, text, description, location)
+
+    # Display results
+    console.print(
+        Panel(
+            f"[green]List created successfully![/green]\n\n"
+            f"Name: [bold]{saved_list.name}[/bold]\n"
+            f"Places found: {len(saved_list.places)}\n"
+            f"List ID: {saved_list.list_id}",
+            title="New Places List",
+        )
+    )
+
+    # Show found places
+    if saved_list.places:
+        table = Table(title="Places Added")
+        table.add_column("#", justify="right", style="dim")
+        table.add_column("Name", style="cyan")
+        table.add_column("Address")
+        table.add_column("Note")
+
+        for i, place in enumerate(saved_list.places, 1):
+            table.add_row(
+                str(i),
+                place.name,
+                place.formatted_address[:50] + "..." if len(place.formatted_address) > 50 else place.formatted_address,
+                place.note or "-",
+            )
+        console.print(table)
+
+    # Show errors
+    if errors:
+        console.print("\n[yellow]Some places could not be found:[/yellow]")
+        for error in errors:
+            console.print(f"  - {error}")
+
+
+@cli.command("show-places-list")
+@click.argument("list_id")
+def show_places_list(list_id: str):
+    """Show places in a saved list."""
+    service = get_google_service()
+    saved_list = service.get_saved_list(list_id)
+
+    if not saved_list:
+        console.print(f"[red]List {list_id} not found[/red]")
+        raise SystemExit(1)
+
+    console.print(
+        Panel(
+            f"[bold]{saved_list.name}[/bold]\n{saved_list.description or 'No description'}",
+            title="Places List",
+        )
+    )
+
+    if not saved_list.places:
+        console.print("[yellow]No places in this list[/yellow]")
+        return
+
+    table = Table(title=f"Places ({len(saved_list.places)})")
+    table.add_column("#", justify="right", style="dim")
+    table.add_column("Name", style="cyan")
+    table.add_column("Address")
+    table.add_column("Note")
+
+    for i, place in enumerate(saved_list.places, 1):
+        table.add_row(str(i), place.name, place.formatted_address, place.note or "-")
+
+    console.print(table)
+
+
+@cli.command("list-all-places")
+def list_all_places():
+    """List all saved places lists."""
+    service = get_google_service()
+    lists = service.get_all_saved_lists()
+
+    if not lists:
+        console.print("[yellow]No saved places lists found[/yellow]")
+        return
+
+    table = Table(title="Your Saved Places Lists")
+    table.add_column("Name", style="cyan")
+    table.add_column("Places", justify="right")
+    table.add_column("Description")
+    table.add_column("ID", style="dim")
+
+    for saved_list in lists:
+        desc = saved_list.description[:40] + "..." if len(saved_list.description) > 40 else saved_list.description
+        table.add_row(saved_list.name, str(len(saved_list.places)), desc, saved_list.list_id)
+
+    console.print(table)
+
+
+@cli.command("export-places-list")
+@click.argument("list_id")
+@click.option("--output", "-o", type=click.File("w"), help="Output file (default: stdout)")
+@click.option("--no-notes", is_flag=True, help="Exclude notes from export")
+def export_places_list(list_id: str, output, no_notes: bool):
+    """Export a places list to text format."""
+    service = get_google_service()
+    text = service.export_list_to_text(list_id, include_notes=not no_notes)
+
+    if not text:
+        console.print(f"[red]List {list_id} not found[/red]")
+        raise SystemExit(1)
+
+    if output:
+        output.write(text)
+        console.print(f"[green]List exported to {output.name}[/green]")
+    else:
+        console.print(text)
+
+
+@cli.command("add-place-to-list")
+@click.argument("list_id")
+@click.argument("place_query")
+@click.option("--note", "-n", default="", help="Note for this place")
+@click.option("--location", "-l", help="Location bias for search")
+def add_place_to_list(list_id: str, place_query: str, note: str, location: str | None):
+    """Add a place to an existing list."""
+    service = get_google_service()
+
+    # Search for the place
+    places = service.search_place(place_query, location=location)
+    if not places:
+        console.print(f"[red]Could not find place: {place_query}[/red]")
+        raise SystemExit(1)
+
+    place = places[0]
+    saved_list = service.add_place_to_list(list_id, place, note)
+
+    console.print(
+        Panel(
+            f"[green]Place added![/green]\n\n"
+            f"Added: [bold]{place.name}[/bold]\n"
+            f"Address: {place.formatted_address}\n"
+            f"Note: {note or 'None'}\n"
+            f"List: {saved_list.name} ({len(saved_list.places)} places)",
+            title="Place Added",
         )
     )
 

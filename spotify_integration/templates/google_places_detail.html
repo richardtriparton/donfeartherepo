@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ saved_list.name }}{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <h1>{{ saved_list.name }}</h1>
+    {% if saved_list.description %}
+    <p>{{ saved_list.description }}</p>
+    {% endif %}
+    <p style="color: var(--spotify-text-dim); font-size: 0.9rem; margin-top: 8px;">
+        {{ saved_list.places|length }} places
+    </p>
+</div>
+
+<div class="actions">
+    <a href="{{ url_for('google_export_list', list_id=saved_list.list_id) }}" class="button button-secondary">
+        💾 Export
+    </a>
+    <form method="POST" action="{{ url_for('google_delete_list', list_id=saved_list.list_id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this list?');">
+        <button type="submit" class="button" style="background: #e74c3c;">🗑️ Delete</button>
+    </form>
+</div>
+
+<!-- Add Place Form -->
+<div class="card" style="margin-bottom: 24px;">
+    <h2 class="section-title" style="font-size: 1.1rem; margin-bottom: 12px;">Add Place</h2>
+    <form method="POST" action="{{ url_for('google_add_place', list_id=saved_list.list_id) }}" class="form">
+        <div class="search-bar">
+            <input type="text" name="place_query" class="form-input" placeholder="Search for a place..." required>
+            <input type="text" name="location_bias" class="form-input" placeholder="Location bias (optional)" style="max-width: 200px;">
+        </div>
+        <div class="form-group">
+            <input type="text" name="note" class="form-input" placeholder="Note (optional)">
+        </div>
+        <button type="submit" class="button button-secondary">Add Place</button>
+    </form>
+</div>
+
+<!-- Places List -->
+{% if saved_list.places %}
+<div class="list">
+    {% for place in saved_list.places %}
+    <div class="list-item">
+        <div class="list-item-content">
+            <div>
+                <div class="list-item-title">📍 {{ place.name }}</div>
+                <div class="list-item-subtitle">{{ place.formatted_address }}</div>
+                {% if place.note %}
+                <div style="color: var(--spotify-green); font-size: 0.85rem; margin-top: 4px;">
+                    📝 {{ place.note }}
+                </div>
+                {% endif %}
+                {% if place.rating %}
+                <div style="color: var(--spotify-text-dim); font-size: 0.85rem; margin-top: 4px;">
+                    ⭐ {{ place.rating }} {% if place.user_ratings_total %}({{ place.user_ratings_total }} reviews){% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('google_remove_place', list_id=saved_list.list_id, place_id=place.place_id) }}" style="margin-left: 12px;" onsubmit="return confirm('Remove this place?');">
+                <button type="submit" class="button-icon" title="Remove">❌</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <p>No places in this list yet</p>
+</div>
+{% endif %}
+
+<style>
+    .button-icon {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 8px;
+        opacity: 0.6;
+    }
+    .button-icon:hover {
+        opacity: 1;
+    }
+</style>
+{% endblock %}

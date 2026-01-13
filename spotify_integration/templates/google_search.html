@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Search Places{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <h1>🔍 Search Places</h1>
+    <p>Find places on Google Maps</p>
+</div>
+
+<form method="GET" action="{{ url_for('google_search') }}" class="form">
+    <div class="search-bar">
+        <input type="text" name="q" class="form-input" placeholder="Search for a place..." value="{{ query }}" required>
+        <input type="text" name="location" class="form-input" placeholder="Location (optional)" value="{{ location or '' }}" style="max-width: 200px;">
+        <button type="submit" class="button">Search</button>
+    </div>
+</form>
+
+{% if query %}
+    {% if places %}
+    <h2 class="section-title">Results for "{{ query }}"</h2>
+    <div class="list">
+        {% for place in places[:20] %}
+        <div class="list-item">
+            <div class="list-item-content">
+                <div>
+                    <div class="list-item-title">📍 {{ place.name }}</div>
+                    <div class="list-item-subtitle">{{ place.formatted_address }}</div>
+                    {% if place.rating %}
+                    <div style="color: var(--spotify-text-dim); font-size: 0.85rem; margin-top: 4px;">
+                        ⭐ {{ place.rating }} {% if place.user_ratings_total %}({{ place.user_ratings_total }} reviews){% endif %}
+                    </div>
+                    {% endif %}
+                    {% if place.types %}
+                    <div style="margin-top: 6px;">
+                        {% for type in place.types[:3] %}
+                        <span class="tag" style="font-size: 0.7rem;">{{ type.replace('_', ' ').title() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <p>No places found for "{{ query }}"</p>
+        <p>Try a different search term</p>
+    </div>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

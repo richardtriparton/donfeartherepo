@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Google Maps Places{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <h1>📍 Google Maps Places</h1>
+    <p>Manage your saved places lists</p>
+</div>
+
+<div class="actions">
+    <a href="{{ url_for('google_create_places_list') }}" class="button">➕ Create New List</a>
+    <a href="{{ url_for('google_search') }}" class="button button-secondary">🔍 Search Places</a>
+</div>
+
+{% if lists %}
+<div class="list">
+    {% for saved_list in lists %}
+    <div class="list-item">
+        <a href="{{ url_for('google_places_detail', list_id=saved_list.list_id) }}" class="list-item-content">
+            <div>
+                <div class="list-item-title">{{ saved_list.name }}</div>
+                {% if saved_list.description %}
+                <div class="list-item-subtitle">{{ saved_list.description }}</div>
+                {% endif %}
+            </div>
+            <div class="list-item-meta">
+                <span>{{ saved_list.places|length }} places</span>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <p>No saved places lists yet</p>
+    <p>Create one to get started!</p>
+</div>
+{% endif %}
+{% endblock %}

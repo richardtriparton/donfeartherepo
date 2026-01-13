@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Create Places List{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <h1>➕ Create Places List</h1>
+    <p>Add a text list of places and we'll find them for you</p>
+</div>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label class="form-label" for="name">List Name *</label>
+        <input type="text" id="name" name="name" class="form-input" required placeholder="e.g., Tokyo Restaurants">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="description">Description (optional)</label>
+        <input type="text" id="description" name="description" class="form-input" placeholder="e.g., Best places to eat in Tokyo">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="location_bias">Location Bias (optional)</label>
+        <input type="text" id="location_bias" name="location_bias" class="form-input" placeholder="e.g., Seattle, WA">
+        <p style="color: var(--spotify-text-dim); font-size: 0.85rem; margin-top: 4px;">
+            Helps find the right places if there are multiple with the same name
+        </p>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="places_text">Places (one per line) *</label>
+        <textarea id="places_text" name="places_text" class="form-input" rows="15" required placeholder="Enter places like:
+Pike Place Market - best coffee shop
+Space Needle (go at sunset)
+Beecher's Handmade Cheese
+Piroshky Piroshky
+The Gum Wall"></textarea>
+        <p style="color: var(--spotify-text-dim); font-size: 0.85rem; margin-top: 4px;">
+            Supported formats:
+            <br>• Simple: "Restaurant Name"
+            <br>• With notes: "Restaurant Name - try the pasta"
+            <br>• With notes in parentheses: "Restaurant Name (great for lunch)"
+        </p>
+    </div>
+
+    <button type="submit" class="button">Create List</button>
+    <a href="{{ url_for('google_places') }}" class="button button-secondary">Cancel</a>
+</form>
+{% endblock %}
